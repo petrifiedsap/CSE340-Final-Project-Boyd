@@ -14,6 +14,16 @@
             <input type="email" id="email" name="email" value="<%= user.email %>" required>
         </div>
 
+        <div>
+            <label for="role">Role:</label>
+            <select id="role" name="role">
+                <option value="user" <%= user.role === 'user' ? 'selected' : '' %>>User (Standard user with basic access)</option>
+                <option value="employee" <%= user.role === 'employee' ? 'selected' : '' %>>Employee (Employee user with view access)</option>
+                <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>Admin (Administrator with full system access)</option>
+            </select>
+        </div>
+
+
         <button type="submit">Update Account</button>
         <a href="/register/list">Cancel</a>
     </form>

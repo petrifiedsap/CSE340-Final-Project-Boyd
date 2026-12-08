@@ -11,6 +11,7 @@ const requireLogin = (req, res, next) => {
         next();
     } else {
         // User is not authenticated - redirect to login
+        req.flash('info', 'Must be logged in to view page');
         res.redirect('/login');
     }
 };

@@ -5,8 +5,8 @@ import contactRoutes from './forms/contact.js';
 import registrationRoutes from './forms/registration.js';
 import loginRoutes from './forms/login.js';
 import { processLogout, showDashboard } from './forms/login.js';
-import { requireLogin } from '../middleware/auth.js';
-import cartRoutes from './cart/cart.js';
+import { requireLogin, requireRole } from '../middleware/auth.js';
+import { showCart, addToCart, removeFromCart } from './cart/cart.js';
 
 import { Router } from 'express';
 
@@ -21,7 +21,7 @@ router.use('/product', (req, res, next) => {
 });
 
 router.use('/register', (req, res, next) => {
-    res.addStyle('<link rel="stylesheet" href="/css/register.css">');
+    res.addStyle('<link rel="stylesheet" href="/css/registration.css">');
     next();
 });
 
@@ -50,7 +50,9 @@ router.get('/product', productListPage);
 router.get('/product/:productSlug', productDetailPage);
 
 //cart routes
-router.use('/cart', cartRoutes);
+router.get('/cart', requireLogin, showCart);
+router.post('/cart/add', requireLogin, addToCart);
+router.post('/cart/remove', requireLogin, removeFromCart);
 
 // Contact form routes
 router.use('/contact', contactRoutes);

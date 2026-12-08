@@ -1,6 +1,5 @@
 // used AI for help with this file
 import { Router } from 'express';
-import { requireLogin } from '../../middleware/auth.js';
 import { getCartProducts } from '../../models/cart/cart.js';
 
 const router = Router();
@@ -11,7 +10,15 @@ const showCart = async (req, res) => {
 
     // Extract unique product IDs from the session cart
     const productIds = [...new Set(sessionCart.map(item => item.productId))];
-    const products = await getCartProducts(productIds);
+    let products = [];
+
+    try {
+        products = await getCartProducts(productIds);
+    } catch (error) {
+        console.error('Error retrieving cart products:', error);
+    }
+
+
 
     let grandTotal = 0;
 
@@ -47,8 +54,9 @@ const showCart = async (req, res) => {
 // POST /cart/add - Add an item to the session cart
 const addToCart = (req, res) => {
     const productId = parseInt(req.body.productId, 10);
+    console.log(productId);
     const quantity = Math.max(1, parseInt(req.body.quantity, 10) || 1);
-
+console.log(quantity);
     // Whitelist allowed price fields
     const allowedFields = ['basePrice', 'priceInstalled'];
     const priceField = allowedFields.includes(req.body.priceField)
@@ -89,8 +97,5 @@ const removeFromCart = (req, res) => {
     res.redirect('/cart');
 };
 
-router.get('/cart', requireLogin, showCart);
-router.post('/cart/add', addToCart);
-router.post('/cart/remove', requireLogin, removeFromCart);
 
-export default router;
+export { showCart, addToCart, removeFromCart };

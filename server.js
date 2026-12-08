@@ -4,18 +4,15 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { setupDatabase, testConnection } from './src/models/setup.js';
-
+import flash from './src/middleware/flash.js';
 // Import MVC components
 import routes from './src/controllers/routes.js';
 import { addLocalVariables } from './src/middleware/global.js';
+import { startSessionCleanup } from './src/utils/session-cleanup.js';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
-import { startSessionCleanup } from './src/utils/session-cleanup.js';
-// Import flash messages
-import flash from './src/middleware/flash.js';
 
 // Server Configuration
-// Define the port number the server will listen on
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'production';
 const __filename = fileURLToPath(import.meta.url);
@@ -25,12 +22,20 @@ const __dirname = path.dirname(__filename);
 // Create an instance of an Express application
 const app = express();
 
-/**
- * Configure Express middleware
- */
-
 // Initialize PostgreSQL session store
 const pgSession = connectPgSimple(session);
+
+startSessionCleanup();
+
+// Allow Express to receive and process POST data
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+// Serve static files from the public directory
+app.use(express.static(path.join(__dirname, 'public')));
+// Set EJS as the templating engine
+app.set('view engine', 'ejs');
+// Tell Express where to find your templates
+app.set('views', path.join(__dirname, 'src/views'));
 
 // Configure session middleware
 app.use(session({
@@ -51,23 +56,11 @@ app.use(session({
     }
 }));
 
-// Start automatic session cleanup
-startSessionCleanup();
-
-// Serve static files from the public directory
-app.use(express.static(path.join(__dirname, 'public')));
-// Set EJS as the templating engine
-app.set('view engine', 'ejs');
-// Tell Express where to find your templates
-app.set('views', path.join(__dirname, 'src/views'));
-
-// Allow Express to receive and process POST data
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
 /**
  * Global Middleware
  */
 app.use(addLocalVariables);
+app.use(flash);
 
 // don't delete this one! It logs for all routes
 app.use((req, res, next) => {
@@ -79,7 +72,6 @@ app.use((req, res, next) => {
     next(); // Pass control to the next middleware or route
 });
 
-app.use(flash);
 /**
  * Routes
  */

@@ -128,7 +128,7 @@ const processEditAccount = async (req, res) => {
 
     const targetUserId = parseInt(req.params.id);
     const currentUser = req.session.user;
-    const { name, email } = req.body;
+    const { name, email, role } = req.body;
 
     try {
         const targetUser = await getUserById(targetUserId);
@@ -139,7 +139,8 @@ const processEditAccount = async (req, res) => {
         }
 
         // Check permissions
-        const canEdit = currentUser.id === targetUserId || currentUser.roleName === 'admin';
+        const isAdmin = currentUser.roleName === 'admin';
+        const canEdit = currentUser.id === targetUserId || isAdmin;
 
         if (!canEdit) {
             req.flash('error', 'You do not have permission to edit this account.');
@@ -153,17 +154,25 @@ const processEditAccount = async (req, res) => {
             return res.redirect(`/register/${targetUserId}/edit`);
         }
 
+        const allowedRoles = ['user', 'employee', 'admin'];
+        const nextRole = isAdmin && allowedRoles.includes(role) ? role : targetUser.role;
+        
         // Update the user
-        await updateUser(targetUserId, name, email);
+        const updatedUser = await updateUser(targetUserId, name, email, nextRole);
+        if (!updatedUser) {
+            req.flash('error', 'Unable to update account.');
+            return res.redirect(`/register/${targetUserId}/edit`);
+        }
 
         // If user edited their own account, update session
         if (currentUser.id === targetUserId) {
-            req.session.user.name = name;
-            req.session.user.email = email;
+            req.session.user.name = updatedUser.name;
+            req.session.user.email = updatedUser.email;
+            req.session.user.roleName = updatedUser.nextRole;
         }
 
         req.flash('success', 'Account updated successfully.');
-        res.redirect('/register/list');
+        return res.redirect('/register/list');
     } catch (error) {
         console.error('Error updating account:', error);
         req.flash('error', 'An error occurred while updating the account.');

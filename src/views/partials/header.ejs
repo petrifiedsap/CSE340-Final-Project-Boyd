@@ -48,7 +48,7 @@
             <li><a href="/register/list">All Users</a></li>
             <li><a href="/order/responses">Order Responses</a></li>
             <li><a href="/logout">Logout</a></li>
-            <li><a href="/cart/index.js">Cart</a></li>
+            <li><a href="/cart">Cart</a></li>
         <% } %>
 
         <!-- Only visible when NOT logged in -->
@@ -59,3 +59,18 @@
     </ul>
 </nav>
     </header>
+    <% 
+        const messages = flash();
+        const hasMessages = Object.values(messages).some(arr => arr.length > 0);
+    %>
+        <% if (hasMessages) { %>
+            <div class="flash-messages">
+                <% Object.keys(messages).forEach(type => { %>
+                    <% messages[type].forEach(message => { %>
+                        <div class="flash <%= type %>">
+                            <%= message %>
+                        </div> 
+                    <% }); %>
+                <% }); %>
+            </div>
+        <% } %>
