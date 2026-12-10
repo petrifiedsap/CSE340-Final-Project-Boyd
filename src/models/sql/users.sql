@@ -1,7 +1,3 @@
--- Practice database tables for assignments
--- This file accumulates changes from multiple assignments
--- Add new tables and modifications here as you work through the course
-
 -- Roles table for role-based access control
 CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
@@ -23,6 +19,7 @@ SELECT setval(
     COALESCE((SELECT MAX(id) FROM roles), 1),
     true
 );
+
 -- Users table for registration system
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
@@ -33,8 +30,6 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
-
 
 -- Set the default value of role_id to the 'user' role so new inserts without role_id are handled automatically
 DO $$
