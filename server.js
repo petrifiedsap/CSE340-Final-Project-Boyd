@@ -21,6 +21,7 @@ const __dirname = path.dirname(__filename);
 // express setup
 // Create an instance of an Express application
 const app = express();
+app.set('trust proxy', 1);
 
 // Initialize PostgreSQL session store
 const pgSession = connectPgSimple(session);
