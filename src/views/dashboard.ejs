@@ -8,14 +8,21 @@
 
         <div class="user-info">
             <h2>Your Account Information</h2>
-            <!-- TODO: Display user.name in a div with class="user-detail" -->
-            <!-- TODO: Use span with class="label" for "Name:" and span with class="value" for the actual name -->
-            <!-- TODO: Display user.email in the same format -->
-            <!-- TODO: Display user.created_at formatted with toLocaleDateString() -->
+            <div>
+                <span class="label">Name:</span>
+                <span class="value"><%= user.name %></span>
+            </div>
+
+             <div>
+                <span class="label">Email:</span>
+                <span class="value"><%= user.email %></span>
+            </div>
         </div>
-
-       
-
+        <% if (user && user.id) { %>
+        <div class="dashboard-actions">
+            <a href="/register/<%= user.id %>/edit" class="edit-button">Edit</a>
+        </div>
+        <% } %>
         <div class="dashboard-actions">
             <a href="/logout" class="logout-button">Logout</a>
         </div>

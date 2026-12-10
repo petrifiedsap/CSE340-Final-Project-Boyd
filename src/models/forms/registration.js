@@ -44,7 +44,8 @@ const getAllUsers = async () => {
             users.name,
             users.email,
             users.created_at,
-            roles.role_name AS "roleName"
+            roles.role_name AS "roleName",
+            roles.id AS "roleId"
         FROM users
         INNER JOIN roles ON users.role_id = roles.id
         ORDER BY created_at DESC 
@@ -64,6 +65,7 @@ const getUserById = async (id) => {
             users.email,
             users.created_at,
             roles.role_name AS "roleName"
+            roles.id AS "roleId"
         FROM users
         INNER JOIN roles ON users.role_id = roles.id
         WHERE users.id = $1

@@ -1,10 +1,11 @@
--- Database seed file for student course catalog
+
 -- This file creates tables and inserts all initial data
 
 BEGIN;
 
 -- Drop existing tables (in reverse dependency order)
 DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
 
 -- Create products table
 CREATE TABLE products (
@@ -18,6 +19,28 @@ CREATE TABLE products (
     slug VARCHAR(20) UNIQUE NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Roles table for role-based access control
+CREATE TABLE IF NOT EXISTS roles (
+    id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) UNIQUE NOT NULL,
+    role_description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Seed roles (idempotent - safe to run multiple times)
+INSERT INTO roles (id, role_name, role_description) 
+VALUES 
+    (1, 'user', 'Standard user with basic access'),
+    (2, 'employee', 'Employee user with view access'),
+    (3, 'admin', 'Administrator with full system access')
+ON CONFLICT (role_name) DO NOTHING;
+
+SELECT setval(
+    pg_get_serial_sequence('roles', 'id'),
+    COALESCE((SELECT MAX(id) FROM roles), 1),
+    true
 );
 
 -- Insert products

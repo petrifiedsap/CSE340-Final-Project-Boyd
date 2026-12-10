@@ -5,7 +5,7 @@
     <title>scout mulch site</title>
     <link type="text/css" rel="stylesheet" href="/css/main.css">
     <%- renderStyles() %>
-    <%- renderScripts() %>
+    <!-- <%- renderScripts() %> -->
     <% if (NODE_ENV.includes('dev')) { %>
     <script>
         // Get the current hostname and port from the browser
@@ -28,34 +28,45 @@
     <div id="content">
     <header>
         <nav>   
+            <ul>
+                <!-- Always visible links -->
+                <li><a href="/">Home</a></li>
+                <li><a href="/about_us">About</a></li>
+                <li>
+                    <a class="logo_link" href="/">
+                        <img class="logo" src="/images/scout_logo.PNG" alt="Troop 27 logo">
+                    </a>
+                </li>
+                <li><a href="/about_mulch">Why Mulch?</a></li>
+                <li><a href="/product">Product Catalog</a></li>
+                <li><a href="/contact">Contact Form</a></li>
+            </ul>
+        </nav>
+        <nav>
+            <ul>
+            <!-- Only visible when NOT logged in -->    
+            <% if (!isLoggedIn) { %>
+                <li><a href="/login">Login</a></li>
+                <li><a href="/register">Register</a></li>
+            <% } %>    
+            <!-- Only visible when logged in -->
+            <% if (isLoggedIn) { %>
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/logout">Logout</a></li>
+                <li><a href="/cart">Cart</a></li>
+            <% } %>
+            <!-- Only visible to Employees -->
+            <% if (isLoggedIn && userRoleId >=2) { %>
+                <li><a href="/contact/responses">Contact Responses</a></li>
+                <p><%= userRoleId %></p>
 
-    <ul>
-        <!-- Always visible links -->
-        <li><a href="/">Home</a></li>
-        <li><a href="/about_us">About</a></li>
-        <li>
-            <a class="logo_link" href="/">
-                <img class="logo" src="/images/scout_logo.PNG" alt="Troop 27 logo">
-            </a>
-        </li>
-        <li><a href="/about_mulch">Why Mulch?</a></li>
-        <li><a href="/product">Product Catalog</a></li>
-        <li><a href="/contact">Contact Form</a></li>
+            <% } %>
 
-        <!-- Only visible when logged in -->
-        <% if (isLoggedIn) { %>
-            <li><a href="/dashboard">Dashboard</a></li>
-            <li><a href="/register/list">All Users</a></li>
-            <li><a href="/order/responses">Order Responses</a></li>
-            <li><a href="/logout">Logout</a></li>
-            <li><a href="/cart">Cart</a></li>
-        <% } %>
-
-        <!-- Only visible when NOT logged in -->
-        <% if (!isLoggedIn) { %>
-            <li><a href="/login">Login</a></li>
-            <li><a href="/register">Register</a></li>
-        <% } %>
+            <!-- Only visible to Admin-->
+            <% if (isLoggedIn && userRoleId >=3) { %>
+                <li><a href="/register/list">All Users</a></li>
+            <% } %>
+        
     </ul>
 </nav>
     </header>

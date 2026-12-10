@@ -2,6 +2,7 @@ import { validationResult } from 'express-validator';
 import { findUserByEmail, verifyPassword } from '../../models/forms/login.js';
 import { Router } from 'express';
 import { loginValidation } from '../../middleware/validation/forms.js';
+import { requireLogin } from '../../middleware/auth.js';
 
 const router = Router();
 
@@ -102,34 +103,10 @@ const processLogout = (req, res) => {
     });
 };
 
-/**
- * Display protected dashboard (requires login).
- */
-const showDashboard = (req, res) => {
-    const user = req.session.user;
-    const sessionData = req.session;
-
-    // Security check! Ensure user and sessionData do not contain password field
-    if (user && user.password) {
-        console.error('Security error: password found in user object');
-        delete user.password;
-    }
-    if (sessionData.user && sessionData.user.password) {
-        console.error('Security error: password found in sessionData.user');
-        delete sessionData.user.password;
-    }
-
-    res.render('dashboard', {
-        title: 'Dashboard',
-        user,
-        sessionData
-    });
-};
-
 // Routes
 router.get('/', showLoginForm);
 router.post('/', loginValidation, processLogin);
 
 // Export router as default, and specific functions for root-level routes
 export default router;
-export { processLogout, showDashboard };
+export { processLogout };

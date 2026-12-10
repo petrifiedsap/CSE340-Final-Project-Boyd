@@ -56,8 +56,10 @@ const addLocalVariables = (req, res, next) => {
 
     // Convenience variable for UI state based on session state
     res.locals.isLoggedIn = false;
+    res.locals.userRoleId = null;
     if (req.session && req.session.user) {
-    res.locals.isLoggedIn = true;
+        res.locals.isLoggedIn = true;
+        res.locals.userRoleId = req.session.user.roleId;
     }
 
     setHeadAssetsFunctionality(res);

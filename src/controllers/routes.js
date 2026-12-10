@@ -1,10 +1,11 @@
 // import statements from controllers and middleware
 import { homePage, aboutPage, aboutMulch } from './index.js';
+import { showDashboard } from './dashboard.js';
 import { productListPage, productDetailPage } from './product/product.js';
 import contactRoutes from './forms/contact.js';
 import registrationRoutes from './forms/registration.js';
 import loginRoutes from './forms/login.js';
-import { processLogout, showDashboard } from './forms/login.js';
+import { processLogout } from './forms/login.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import { showCart, addToCart, removeFromCart } from './cart/cart.js';
 

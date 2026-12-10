@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { validationResult } from 'express-validator';
 import bcrypt from 'bcrypt';
 import { emailExists, saveUser, getAllUsers, getUserById, updateUser, deleteUser } from '../../models/forms/registration.js';
-import { requireLogin } from '../../middleware/auth.js';
+import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { registrationValidation, editValidation } from '../../middleware/validation/forms.js';
 
 const router = Router();
@@ -83,6 +83,8 @@ const showAllUsers = async (req, res) => {
         user: req.session && req.session.user ? req.session.user : null
     });
 };
+
+
 
 /**
  * Display the edit account form
@@ -229,7 +231,7 @@ router.post('/', registrationValidation, processRegistration);
 /**
  * GET /register/list - Display all registered users
  */
-router.get('/list', showAllUsers);
+router.get('/list', requireLogin, requireRole(3), showAllUsers);
 
 /**
  * GET /register/:id/edit - Display edit account form
