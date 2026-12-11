@@ -6,43 +6,7 @@ const router = Router();
 
 // GET /cart - Display the shopping cart
 const showCart = async (req, res) => {
-    const sessionCart = req.session.cart || [];
-
-    // Extract unique product IDs from the session cart
-    const productIds = [...new Set(sessionCart.map(item => item.productId))];
-    let products = [];
-
-    try {
-        products = await getCartProducts(productIds);
-    } catch (error) {
-        console.error('Error retrieving cart products:', error);
-    }
-
-
-
-    let grandTotal = 0;
-
-    // Combine session quantities/options with fresh database prices
-    const cartItems = sessionCart.map(item => {
-        const product = products.find(p => p.id === item.productId);
-        if (!product) return null;
-
-        const unitPrice = product[item.priceField] || product.basePrice;
-        const lineTotal = unitPrice * item.quantity;
-        grandTotal += lineTotal;
-
-        return {
-            productId: product.id,
-            name: product.name,
-            slug: product.slug,
-            color: product.color,
-            priceField: item.priceField,
-            optionLabel: item.priceField === 'priceInstalled' ? 'Installed' : 'Material Only',
-            unitPrice,
-            quantity: item.quantity,
-            lineTotal
-        };
-    }).filter(Boolean); // Removes any item if the product was deleted from DB
+    getCart(req.session.cart || [])
 
     res.render('cart/index', {
         title: 'Your Shopping Cart',
@@ -58,10 +22,10 @@ const addToCart = (req, res) => {
     const quantity = Math.max(1, parseInt(req.body.quantity, 10) || 1);
 console.log(quantity);
     // Whitelist allowed price fields
-    const allowedFields = ['basePrice', 'priceInstalled'];
+    const allowedFields = ['price'];
     const priceField = allowedFields.includes(req.body.priceField)
         ? req.body.priceField
-        : 'basePrice';
+        : 'price';
 
     if (!req.session.cart) {
         req.session.cart = [];
@@ -95,6 +59,44 @@ const removeFromCart = (req, res) => {
 
     req.flash('success', 'Item removed from your cart.');
     res.redirect('/cart');
+};
+
+// makes the cart, returns cartItems and grandTotal
+const getCart = async (req, res) => {
+    const sessionCart = req.session.cart || [];
+
+    // Extract unique product IDs from the session cart
+    const productIds = [...new Set(sessionCart.map(item => item.productId))];
+    let products = [];
+
+    try {
+        products = await getCartProducts(productIds);
+    } catch (error) {
+        console.error('Error retrieving cart products:', error);
+    }
+
+    let grandTotal = 0;
+    // Combine session quantities/options with fresh database prices
+    const cartItems = sessionCart.map(item => {
+        const product = products.find(p => p.id === item.productId);
+        if (!product) return null;
+
+        const unitPrice = product[item.priceField] || product.price;
+        const lineTotal = unitPrice * item.quantity;
+        grandTotal += lineTotal;
+
+        return {
+            productId: product.id,
+            name: product.name,
+            slug: product.slug,
+            color: product.color,
+            priceField: item.priceField,
+            quantity: item.quantity,
+            lineTotal
+        };
+    }).filter(Boolean); // Removes any item if the product was deleted from DB
+    
+    return { cartItems, grandTotal };
 };
 
 

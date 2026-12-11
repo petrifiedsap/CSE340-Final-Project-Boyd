@@ -4,27 +4,33 @@
 -- Create products table
 CREATE TABLE IF NOT EXISTS products (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(25) NOT NULL,
+    name VARCHAR(255) NOT NULL,
     description TEXT,
-    color VARCHAR(25) NOT NULL,
+    color VARCHAR(255) NOT NULL,
     premium BOOLEAN NOT NULL DEFAULT FALSE,
-    base_price INTEGER NOT NULL CHECK (base_price > 0),
-    price_installed INTEGER NOT NULL CHECK (price_installed > 0),
-    slug VARCHAR(20) UNIQUE NOT NULL,
+    price INTEGER NOT NULL CHECK (price > 0),
+    slug VARCHAR(255) UNIQUE NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 
 -- Insert products
-INSERT INTO products (name, description, color, premium, base_price, price_installed, slug) VALUES
-    ('Hardwood Mulch', 'Lovely brown hardwood mulch ideal for your garden', 'Brown', FALSE, 5, 7, 'brown_reg'),
-    ('Hardwood Mulch', 'Lovely black hardwood mulch ideal for your garden', 'Black', FALSE, 5, 7, 'black_reg'),
-    ('Hardwood Mulch', 'Lovely red hardwood mulch ideal for your garden', 'Red', FALSE, 5, 7, 'red_reg'),
-    ('Premium Hardwood Mulch', 'Premium brown hardwood mulch ideal for your garden', 'Brown', TRUE, 7, 9, 'brown_prem'),
-    ('Premium Hardwood Mulch', 'Premium black hardwood mulch ideal for your garden', 'Black', TRUE, 7, 9, 'black_prem'),
-    ('Premium Cedar Mulch', 'Premium red cedar mulch ideal for your garden', 'Red', TRUE, 7, 9, 'cedar'),
-    ('American Flag', 'American Flag exchange', 'Red, White and Blue', FALSE, 10, 15, 'flag')
+INSERT INTO products (name, description, color, premium, price, slug) VALUES
+    ('Hardwood Mulch', 'Lovely brown hardwood mulch ideal for your garden, delivered to your home!', 'Brown', FALSE, 5, 'brown_reg'),
+    ('Hardwood Mulch - Spread', 'Lovely brown hardwood mulch ideal for your garden, delivered and spread by our scouts!', 'Brown', FALSE, 7, 'brown_reg_spread'),
+    ('Hardwood Mulch', 'Lovely black hardwood mulch ideal for your garden, delivered to your home!', 'Black', FALSE, 5, 'black_reg'),
+    ('Hardwood Mulch - Spread', 'Lovely black hardwood mulch ideal for your garden, delivered and spread by our scouts!', 'Black', FALSE, 7, 'black_reg_spread'),
+    ('Hardwood Mulch', 'Lovely red hardwood mulch ideal for your garden, delivered to your home!', 'Red', FALSE, 5, 'red_reg'),
+    ('Hardwood Mulch - Spread', 'Lovely red hardwood mulch ideal for your garden, delivered and spread by our scouts!', 'Red', FALSE, 7, 'red_reg_spread'),
+    ('Premium Hardwood Mulch', 'Premium brown hardwood mulch ideal for your garden, delivered to your home!', 'Brown', TRUE, 7, 'brown_prem'),
+    ('Premium Hardwood Mulch - Spread', 'Premium brown hardwood mulch ideal for your garden, delivered and spread by our scouts!', 'Brown', TRUE, 9, 'brown_prem_spread'),
+    ('Premium Hardwood Mulch', 'Premium black hardwood mulch ideal for your garden, delivered to your home!', 'Black', TRUE, 7, 'black_prem'),
+    ('Premium Hardwood Mulch - Spread', 'Premium black hardwood mulch ideal for your garden, delivered and spread by our scouts!', 'Black', TRUE, 9, 'black_prem_spread'),
+    ('Premium Cedar Mulch', 'Premium red cedar mulch ideal for your garden, delivered to your home!', 'Red', TRUE, 7, 'cedar'),
+    ('Premium Cedar Mulch - Spread', 'Premium red cedar mulch ideal for your garden, delivered and spread by our scouts!', 'Red', TRUE, 9, 'cedar_spread'),
+    ('American Flag', 'American Flag exchange', 'Red, White and Blue, delivered to your home!', FALSE, 10, 'flag'),
+    ('American Flag - Installed', 'American Flag exchange', 'Red, White and Blue, delivered and installed on your flag pole by our scouts!', FALSE, 15, 'flag_installed')
     ON CONFLICT (slug) DO NOTHING;
 
 

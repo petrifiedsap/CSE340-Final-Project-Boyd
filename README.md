@@ -27,10 +27,10 @@ Manage users
 Database: 
 PostresSql
 Tables:
-product (id, name....)
-user (id, name, ...)
+products (id, name....)
+users (id, name, ...)
 contact (id, name, message, ..)
-order (id, user id(FK), status)
-order item (id, order id (fk), product id(FK), quantity)
+orders (id, user id(FK), status)
+order_products (id, order id (fk), product id(FK), quantity)
 
-
+![Entity Relationship Diagram](public/images/ERD.png)

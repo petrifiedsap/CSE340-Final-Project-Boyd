@@ -14,7 +14,7 @@ const getProducts = async (identifier, identifierType = 'id') => {
     
     const query = `
         SELECT p.id, p.name, p.description, p.color, p.premium, 
-        p.base_price, p.price_installed, p.slug
+        p.price, p.slug
         FROM products p
         WHERE ${whereClause}
     `;
@@ -31,8 +31,7 @@ const getProducts = async (identifier, identifierType = 'id') => {
         description: product.description,
         color: product.color,
         premium: product.premium,
-        basePrice: product.base_price,
-        priceInstalled: product.price_installed,
+        price: product.price,
         slug: product.slug
     };
 };
@@ -50,11 +49,11 @@ const getSortedProducts = async (sortBy = 'color') => {
      */
     const orderByClause = sortBy === 'name' ? 'p.name, p.color' :
                           sortBy === 'title' ? 'p.id, p.name' :
-                          'p.name, p.base_price, p.price_installed';
+                          'p.name, p.price';
     
     const query = `
         SELECT p.id, p.name, p.description, p.color, p.premium, 
-               p.base_price, p.price_installed, p.slug
+               p.price, p.slug
         FROM products p
         ORDER BY ${orderByClause}
     `;
@@ -68,8 +67,7 @@ const getSortedProducts = async (sortBy = 'color') => {
         description: product.description,
         color: product.color,
         premium: product.premium,
-        basePrice: product.base_price,
-        priceInstalled: product.price_installed,
+        price: product.price,
         slug: product.slug
     }));
 };
@@ -82,14 +80,14 @@ const getSortedProducts = async (sortBy = 'color') => {
  * @returns {Promise<Array>} Array of faculty objects in the specified department
  */
 const getProductsByPrice = async (productId, sortBy = 'price') => {
-    const orderByClause = sortBy === 'price' ? 'p.base_price' :
+    const orderByClause = sortBy === 'price' ? 'p.price' :
                           sortBy === 'title' ? 'p.id, p.name' :
-                          'p.name, p.base_price, p.price_installed';
+                          'p.name, p.price';
     
     // WHERE clause filters to only products specified
     const query = `
          SELECT p.id, p.name, p.description, p.color, p.premium, 
-               p.base_price, p.price_installed, p.slug
+               p.price, p.slug
         FROM products p
         ORDER BY ${orderByClause}
     `;
@@ -102,8 +100,7 @@ const getProductsByPrice = async (productId, sortBy = 'price') => {
         description: product.description,
         color: product.color,
         premium: product.premium,
-        basePrice: product.base_price,
-        priceInstalled: product.price_installed,
+        price: product.price,
         slug: product.slug
     }));
 };

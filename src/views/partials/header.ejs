@@ -58,10 +58,7 @@
             <!-- Only visible to Employees -->
             <% if (isLoggedIn && userRoleId >=2) { %>
                 <li><a href="/contact/responses">Contact Responses</a></li>
-                <p><%= userRoleId %></p>
-
             <% } %>
-
             <!-- Only visible to Admin-->
             <% if (isLoggedIn && userRoleId >=3) { %>
                 <li><a href="/register/list">All Users</a></li>

@@ -10,7 +10,7 @@ const getCartProducts = async (productIds) => {
     if (!productIds || productIds.length === 0) return [];
 
     const query = `
-        SELECT id, name, color, base_price, price_installed, slug
+        SELECT id, name, color, price, slug
         FROM products
         WHERE id = ANY($1::int[])
     `;
@@ -21,8 +21,7 @@ const getCartProducts = async (productIds) => {
         id: product.id,
         name: product.name,
         color: product.color,
-        basePrice: Number(product.base_price),
-        priceInstalled: product.price_installed ? Number(product.price_installed) : null,
+        price: Number(product.price),
         slug: product.slug
     }));
 };
