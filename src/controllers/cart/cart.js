@@ -100,4 +100,4 @@ const getCart = async (req, res) => {
 };
 
 
-export { showCart, addToCart, removeFromCart };
+export { showCart, addToCart, removeFromCart, getCart };

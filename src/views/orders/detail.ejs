@@ -1,0 +1,16 @@
+<!--used AI for help with this file-->
+<%- include('../partials/header') %>
+<main>
+    <h1>Order History</h1>
+    <ol class="order-history">
+        <% history.forEach(entry => { %>
+            <li>
+                <strong><%= entry.statusName %></strong>
+                <%= new Date(entry.changedAt).toLocaleString() %>
+                <% if (entry.changedByName) { %><p> by </p><%= entry.changedByName %><% } %>
+                <% if (entry.note) { %><p><%= entry.note %></p><% } %>
+            </li>
+        <% } %>
+    </ol>
+</main>
+<%- include('../partials/footer') %>

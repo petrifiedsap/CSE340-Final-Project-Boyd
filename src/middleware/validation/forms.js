@@ -98,4 +98,11 @@ const contactValidation = [
         })
 ];
 
-export { contactValidation, registrationValidation, loginValidation, editValidation };
+const checkoutValidation = [ 
+    body('deliveryAddress') 
+        .trim() 
+        .isLength({ min: 5, max: 255 }) 
+        .withMessage('Please enter a delivery address (5 to 255 characters)') 
+]; 
+
+export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation };

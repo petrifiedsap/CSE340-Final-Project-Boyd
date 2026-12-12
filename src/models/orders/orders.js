@@ -24,7 +24,7 @@ const createOrder = async (userId, deliveryAddress, cartItems) => {
     for (const item of cartItems) { 
         await db.query( 
             `INSERT INTO order_product (order_id, product_id, quantity, unit_price) 
-             VALUES ($1, $2, $3, $4, $5)`, 
+             VALUES ($1, $2, $3, $4)`, 
             [orderId, item.productId, item.quantity, item.priceField] 
         ); 
     } 
@@ -38,31 +38,86 @@ const createOrder = async (userId, deliveryAddress, cartItems) => {
 const getOrdersByUser = async (userId) => { 
 
     const result = await db.query( 
-
         `SELECT o.id, o.created_at, s.status_name AS "statusName", 
-
-                COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total 
-
+            COALESCE(SUM(op.quantity * op.unit_price), 0) AS total 
          FROM orders o 
-
-         JOIN order_statuses s ON o.status_id = s.id 
-
-         LEFT JOIN order_items oi ON oi.order_id = o.id 
-
+         JOIN order_status s ON o.status_id = s.id 
+         LEFT JOIN order_product op ON op.order_id = o.id 
          WHERE o.user_id = $1 
-
          GROUP BY o.id, s.status_name 
-
          ORDER BY o.created_at DESC`, 
-
         [userId] 
-
     ); 
-
     return result.rows; 
-
 }; 
 
-  
+const getOrderById = async (orderId) => { 
 
-export { createOrder, getOrdersByUser, addStatusHistory }; 
+    const result = await db.query( 
+        `SELECT 
+        o.id AS "orderId",
+        o.user_id AS "userId",
+        o.status_id AS "status",
+        o.delivery_address AS "deliveryAddress",
+        o.created_at,
+        s.status_name AS "statusName" 
+        FROM orders o 
+        JOIN order_status s ON o.status_id = s.id 
+        WHERE o.id = $1`, 
+        [orderId] 
+    ); 
+    return result.rows; 
+}; 
+
+const getOrderItems = async (orderId) => {
+    const result = await db.query(
+        `SELECT 
+        p.name,
+        p.price,
+        op.quantity,
+        FROM products p
+        JOIN order_product op ON p.id = op.product_id
+        WHERE op.order_id = $1`,
+        [orderId]
+    );
+    return result.rows;
+};
+
+const getOrderHistory = async (orderId) => {
+    const result = await db.query(
+        `SELECT 
+        os.status_name AS statusName,
+        u.name AS changedByName,
+        osh.note,
+        osh.updated_at AS updatedAt
+        FROM order_status_history osh
+        JOIN order_status os ON osh.status_id = os.id
+        JOIN users u ON osh.changed_by = u.id
+        WHERE order_id = $1
+        ORDER BY osh.updated_at ASC`,
+        [orderId]
+    );
+    return result.rows;
+};
+
+const updateOrderAddress = async (orderId, userId, address) => {
+    const query = `
+        UPDATE orders 
+        SET delivery_address = $1, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2
+            AND user_id = $3
+            AND status_id = (SELECT id FROM order_status WHERE status_name = 'Submitted')
+        RETURNING id
+        `;
+    const result = await db.query(query, [address, orderId, userId ]);
+    return result.rows[0] || null;
+};
+
+const deleteOrder = async (orderId, userId) => {
+    const query = `DELETE FROM orders WHERE id = $1 AND user_id = $2
+        AND status_id = (SELECT id FROM order_status WHERE status_name = 'Submitted')`;
+    const result = await db.query(query, [orderId, userId]);
+    return result.rowCount > 0;
+}
+
+export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder }; 

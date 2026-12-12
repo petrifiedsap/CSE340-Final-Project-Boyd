@@ -7,9 +7,11 @@ import registrationRoutes from './forms/registration.js';
 import loginRoutes from './forms/login.js';
 import { processLogout } from './forms/login.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
-import { showCart, addToCart, removeFromCart } from './cart/cart.js';
+import { showCart, addToCart, removeFromCart, getCart } from './cart/cart.js';
+import { showCheckout, processCheckout, showMyOrders, showOrderDetail, processEditOrder, processDeleteOrder } from './orders/orders.js';
 
 import { Router } from 'express';
+import { checkoutValidation } from '../middleware/validation/forms.js';
 
 // Create a new router instance
 const router = Router();
@@ -54,6 +56,14 @@ router.get('/product/:productSlug', productDetailPage);
 router.get('/cart', requireLogin, showCart);
 router.post('/cart/add', requireLogin, addToCart);
 router.post('/cart/remove', requireLogin, removeFromCart);
+
+// order routes 
+router.get('/checkout', requireLogin, showCheckout); 
+router.post('/checkout', requireLogin, checkoutValidation, processCheckout);
+router.get('/orders', requireLogin, showMyOrders);
+router.get('/orders/:id', requireLogin, showOrderDetail);
+router.post('orders/:id/edit', requireLogin, checkoutValidation, processEditOrder);
+router.post('/orders/:id/delete', requireLogin, processDeleteOrder);
 
 // Contact form routes
 router.use('/contact', contactRoutes);
