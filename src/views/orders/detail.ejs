@@ -6,7 +6,7 @@
         <% history.forEach(entry => { %>
             <li>
                 <strong><%= entry.statusName %></strong>
-                <%= new Date(entry.changedAt).toLocaleString() %>
+                <%= new Date(entry.updatedAt).toLocaleString() %>
                 <% if (entry.changedByName) { %><p> by </p><%= entry.changedByName %><% } %>
                 <% if (entry.note) { %><p><%= entry.note %></p><% } %>
             </li>

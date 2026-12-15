@@ -1,0 +1,34 @@
+<%- include('../../partials/header') %>
+<main>
+    <h1>Update Order </h1>
+    <!--used AI for help with this file-->
+    <ol class="order-history">
+        <% history.forEach(entry => { %>
+            <li>
+                <strong><%= entry.statusName %></strong>
+                <%= new Date(entry.updatedAt).toLocaleString() %>
+                <% if (entry.changedByName) { %><p> by </p><%= entry.changedByName %><% } %>
+                <% if (entry.note) { %><p><%= entry.note %></p><% } %>
+            </li>
+        <% }); %>
+    </ol>
+    <form method="POST" action="/admin/orders/<%= order.id %>/status" class="update-order-form">
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <% statuses.forEach(status => { %>
+                    <option value="<%= status.name %>" <%= order.statusId === status.id ? 'selected' : '' %>><%= status.name %></option>
+                <% }); %>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="note">Note</label>
+            <textarea id="note" name="note" rows="4" placeholder="Add a note about this update..."></textarea>
+        </div>
+
+        <button type="submit">Update Order</button>
+
+    </form>
+</main>
+<%- include('../../partials/footer') %>

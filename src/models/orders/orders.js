@@ -25,7 +25,7 @@ const createOrder = async (userId, deliveryAddress, cartItems) => {
         await db.query( 
             `INSERT INTO order_product (order_id, product_id, quantity, unit_price) 
              VALUES ($1, $2, $3, $4)`, 
-            [orderId, item.productId, item.quantity, item.priceField] 
+            [orderId, item.productId, item.quantity, item.unitPrice] 
         ); 
     } 
 
@@ -48,7 +48,10 @@ const getOrdersByUser = async (userId) => {
          ORDER BY o.created_at DESC`, 
         [userId] 
     ); 
-    return result.rows; 
+    return result.rows.map(order => ({
+        ...order,
+        total: Number(order.total)
+    })); 
 }; 
 
 const getOrderById = async (orderId) => { 
@@ -73,8 +76,8 @@ const getOrderItems = async (orderId) => {
     const result = await db.query(
         `SELECT 
         p.name,
-        p.price,
-        op.quantity,
+        op.unit_price AS unitPrice,
+        op.quantity
         FROM products p
         JOIN order_product op ON p.id = op.product_id
         WHERE op.order_id = $1`,

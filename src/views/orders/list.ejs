@@ -2,7 +2,21 @@
 <%- include('../partials/header') %>
 <main>
     <h1>Your Orders</h1>
-
+<% if (orders.length === 0) { %>
+        <p>You haven't placed any orders.</p>
+        <a href="/product">Browse Mulch</a>
+    <% } else { %>
+        <ul class="order-list">
+            <% orders.forEach(order => { %>
+                <li>
+                    <a href="/orders/<%= order.id %>">Order #<%= order.id %></a>
+                
+                Placed on <%= new Date(order.created_at).toLocaleString() %>
+                Status: <%= order.statusName %>
+                Total: <%= order.formattedTotal %></li>
+            <% }); %>
+        </ul>
+    <% } %>
     
 </main>
 <%- include('../partials/footer') %>

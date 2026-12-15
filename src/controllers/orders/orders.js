@@ -10,7 +10,7 @@ const processCheckout = async (req, res) => {
         return res.redirect('/checkout'); 
     } 
 
-    const { cartItems } = await getCart(req.session.cart || []); 
+    const { cartItems, grandTotal } = await getCart(req); 
     if (cartItems.length === 0) { 
         req.flash('error', 'Your cart is empty.'); 
         return res.redirect('/cart'); 
@@ -23,31 +23,67 @@ const processCheckout = async (req, res) => {
 }; 
 
 const showCheckout = async (req, res) => {
-    const cart = await getCart()
+    const { cartItems, grandTotal } = await getCart(req);
      
     res.render('orders/checkout', {
-        title: 'Checkout'
-});
+        title: 'Checkout',
+        cartItems,
+        grandTotal
+    });
 }
 
 const showMyOrders = async (req, res) => {
     const orders = await getOrdersByUser(req.session.user.id);
+    const currency = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+});
+
+const formattedOrders = orders.map(order => ({
+    ...order,
+    formattedTotal: currency.format(order.total)
+}));
+
     res.render('orders/list', {
-        title: 'Orders'
+        title: 'Orders',
+        orders: formattedOrders
     });
 };
 
 const showOrderDetail = async (req, res) => {
+    const orderId = req.params.id;
+    const order = await getOrderById(orderId);
+    const orderItems = await getOrderItems(orderId);
+    const orderHistory = await getOrderHistory(orderId);
     res.render('orders/detail', {
-        title: 'Order Details'
+        title: 'Order Details',
+        order,
+        orderItems,
+        orderHistory
     });
 };
 
 const processEditOrder = async (req, res) => {
-    return;
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        errors.array().forEach(error => req.flash('error', error.msg));
+        return res.redirect(`/orders/${req.params.id}`);
+    } else {
+        const orderId = req.params.id;
+        const { deliveryAddress } = req.body;
+        await updateOrderAddress(orderId, deliveryAddress);
+        req.flash('success', 'Order updated successfully.');
+        res.redirect(`/orders/${orderId}`);
+    };
+
+    
 };
 
 const processDeleteOrder = async (req, res) => {
+    const orderId = req.params.id;
+    await deleteOrder(orderId);
+    req.flash('success', 'Order deleted successfully.');
+    res.redirect('/orders');    
     return;
 };
 
