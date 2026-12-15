@@ -120,4 +120,93 @@ const deleteOrder = async (orderId, userId) => {
     return result.rowCount > 0;
 }
 
-export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder }; 
+const updateOrderStatus = async (orderId, statusName, changedBy, note) => { 
+    const result = await db.query( 
+        `UPDATE orders 
+         SET status_id = (SELECT id FROM order_statuses WHERE status_name = $1), 
+             updated_at = CURRENT_TIMESTAMP 
+         WHERE id = $2 
+         RETURNING id`, 
+        [statusName, orderId] 
+    ); 
+    if (result.rowCount === 0) return false; 
+    await addStatusHistory(orderId, statusName, changedBy, note); 
+    return true; 
+}; 
+
+
+
+const showAllOrders = async () => {
+    const result = await db.query(
+        `SELECT o.id AS "orderId",  
+         o.delivery_address AS "deliveryAddress",
+         o.created_at,
+         s.status_name AS "statusName"
+         FROM orders o
+         JOIN order_status s ON o.status_id = s.id
+         ORDER BY o.created_at DESC`
+    );
+    return result.rows;
+};
+
+const processStatusChange = async (orderId, statusName, changedBy, note) => {
+    const result = await db.query(
+        `UPDATE orders
+         SET status_id = (SELECT id FROM order_status WHERE status_name = $1),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2
+         RETURNING id`,
+        [statusName, orderId]
+    );
+    if (result.rowCount === 0) return false;
+    await addStatusHistory(orderId, statusName, changedBy, note);
+    return true;
+};
+
+const showAdminDashboard = async () => {
+    const result = await db.query(
+        `SELECT s.status_name, COUNT(DISTINCT o.id) AS order_count, 
+                COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total 
+         FROM order_statuses s 
+         LEFT JOIN orders o ON o.status_id = s.id 
+         LEFT JOIN order_items oi ON oi.order_id = o.id 
+         GROUP BY s.id, s.status_name 
+         ORDER BY s.sort_order`
+    );
+    return result.rows;
+};
+const showNewProductForm = async () => {
+    const result = await db.query(
+        `SELECT * FROM products ORDER BY id DESC`
+    );
+    return result.rows;
+
+}
+
+const processNewProduct = async (name, description, color, basePrice, priceInstalled, slug, premium) => {
+    const result = await db.query(
+        `INSERT INTO products (name, description, color, base_price, price_installed, slug, premium)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING id`,
+        [name, description, color, basePrice, priceInstalled, slug, premium]
+    );
+    return result.rows[0];
+};
+
+const showEditProductForm = async (productId) => {
+    const result = await db.query(
+        `SELECT * FROM products WHERE id = $1`,
+        [productId]
+    );
+    return result.rows[0];
+};
+
+const processDeleteProduct = async (productId) => {
+    const result = await db.query(
+        `DELETE FROM products WHERE id = $1`,
+        [productId]
+    );
+    return result.rowCount > 0;
+};
+
+export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder, updateOrderStatus, showAllOrders, processStatusChange, showAdminDashboard, showNewProductForm, processNewProduct, showEditProductForm, processDeleteProduct }; 

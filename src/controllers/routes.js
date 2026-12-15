@@ -5,6 +5,7 @@ import { productListPage, productDetailPage } from './product/product.js';
 import contactRoutes from './forms/contact.js';
 import registrationRoutes from './forms/registration.js';
 import loginRoutes from './forms/login.js';
+import adminRoutes from './admin/admin.js';
 import { processLogout } from './forms/login.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import { showCart, addToCart, removeFromCart, getCart } from './cart/cart.js';
@@ -73,5 +74,8 @@ router.use('/register', registrationRoutes);
 
 // Login routes (form and submission)
 router.use('/login', loginRoutes);
+
+// admin routes
+router.use('/admin', adminRoutes);
 
 export default router;

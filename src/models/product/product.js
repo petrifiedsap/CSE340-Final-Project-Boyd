@@ -105,7 +105,37 @@ const getProductsByPrice = async (productId, sortBy = 'price') => {
     }));
 };
 
+
+const createProduct = async ({ name, description, color, premium, basePrice, priceInstalled, slug }) => { 
+    const result = await db.query( 
+        `INSERT INTO products (name, description, color, premium, base_price, price_installed, slug) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7) 
+         RETURNING id, slug`, 
+        [name, description, color, premium, basePrice, priceInstalled, slug] 
+    ); 
+    return result.rows[0]; 
+}; 
+
+const updateProduct = async (id, { name, description, color, premium, basePrice, priceInstalled, slug }) => { 
+    const result = await db.query( 
+        `UPDATE products
+         SET name = $1, description = $2, color = $3, premium = $4, base_price = $5, price_installed = $6, slug = $7 
+         WHERE id = $8 
+         RETURNING id, slug`, 
+        [name, description, color, premium, basePrice, priceInstalled, slug, id] 
+    ); 
+    return result.rows[0]; 
+};
+
+const deleteProduct = async (id) => {
+    const result = await db.query(
+        `DELETE FROM products WHERE id = $1 RETURNING id`,  
+        [id]
+    );
+    return result.rows[0];
+};
+
 const getProductById = (productId) => getProducts(productId, 'id');
 const getProductBySlug = (productSlug) => getProducts(productSlug, 'slug');
 
-export { getProductById, getProductBySlug, getSortedProducts, getProductsByPrice };
+export { getProductById, getProductBySlug, getSortedProducts, getProductsByPrice, createProduct, updateProduct, deleteProduct };

@@ -157,7 +157,7 @@ const processEditAccount = async (req, res) => {
         }
 
         const allowedRoles = ['user', 'employee', 'admin'];
-        const nextRole = isAdmin && allowedRoles.includes(role) ? role : targetUser.role;
+        const nextRole = isAdmin && allowedRoles.includes(role) ? role : targetUser.roleName;
         
         // Update the user
         const updatedUser = await updateUser(targetUserId, name, email, nextRole);

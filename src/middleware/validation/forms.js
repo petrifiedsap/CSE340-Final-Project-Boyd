@@ -105,4 +105,25 @@ const checkoutValidation = [
         .withMessage('Please enter a delivery address (5 to 255 characters)') 
 ]; 
 
-export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation };
+const productValidation = [ 
+    body('name').trim().isLength({ min: 2, max: 25 }) 
+        .withMessage('Name must be 2 to 25 characters'), 
+    body('description').trim().isLength({ max: 1000 }) 
+        .withMessage('Description is too long'), 
+    body('color').trim().isLength({ min: 2, max: 25 }) 
+        .withMessage('Color must be 2 to 25 characters'), 
+    body('basePrice').isInt({ min: 1 }).withMessage('Base price must be a whole number above 0').toInt(), 
+    body('priceInstalled').isInt({ min: 1 }).withMessage('Installed price must be a whole number above 0').toInt(), 
+    body('slug').trim().matches(/^[a-z0-9_-]{2,20}$/) 
+        .withMessage('Slug must be 2 to 20 lowercase letters, numbers, _ or -'), 
+    body('premium').toBoolean() 
+]; 
+
+const orderStatusValidation = [ 
+    body('status').isIn(['Submitted', 'Confirmed', 'Delivered', 'Spread', 'Cancelled']) 
+        .withMessage('Please choose a valid status'), 
+    body('note').trim().isLength({ max: 500 }).withMessage('Note is too long') 
+]; 
+
+
+export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation, productValidation, orderStatusValidation };
