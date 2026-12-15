@@ -6,7 +6,7 @@ const router = Router();
 
 // GET /cart - Display the shopping cart
 const showCart = async (req, res) => {
-    getCart(req.session.cart || [])
+    const cartItems = getCartProducts(req.session.cart || [])
 
     res.render('cart/index', {
         title: 'Your Shopping Cart',
