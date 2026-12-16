@@ -76,6 +76,12 @@ const editValidation = [
         .withMessage('Email address is too long')
 ];
 
+const roleValidation = [
+    body('role')
+        .isIn(['1', '2', '3'])
+        .withMessage('Invalid role selected')
+];
+
 const contactValidation = [
     body('name')
         .trim()
@@ -138,4 +144,4 @@ const orderStatusValidation = [
 ]; 
 
 
-export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation, productValidation, orderStatusValidation };
+export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation, productValidation, orderStatusValidation, roleValidation };

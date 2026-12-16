@@ -13,7 +13,13 @@
             <label for="email">Email:</label>
             <input type="email" id="email" name="email" value="<%= user.email %>" required>
         </div>
- <% if (isLoggedIn && userRoleId >=3) { %>            
+ 
+
+        <button type="submit">Update Account</button>
+        <a href="/register/list">Cancel</a>
+    </form>
+    <% if (isLoggedIn && userRoleId >=3) { %>  
+    <form method="POST" action="/register/<%= user.id %>/role">          
         <div>
             <label for="role">Role:</label>
             <select id="role" name="role">
@@ -22,11 +28,10 @@
                 <option value="3" <%= user.roleName === 'admin' ? 'selected' : '' %>>Admin (Administrator with full system access)</option>
             </select>
         </div>
-<% } %>
+                <button type="submit">Update Role</button>
 
-        <button type="submit">Update Account</button>
-        <a href="/register/list">Cancel</a>
     </form>
+<% } %>
 </main>
 
 <%- include('../../partials/footer') %>

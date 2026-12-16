@@ -1,38 +1,21 @@
-<%- include('partials/header') %>
+<%- include('../partials/header') %>
 <main>
     <div class="dashboard">
         <h1>Welcome to Your Dashboard</h1>
         <div>
-            <h2>Sales Summary</h2>
+            <h2>Order and Sales Summary</h2>
+              <div>
+        <% numbers.forEach((row) => { %>
             <div>
-                <span class="label">Total Sales:</span>
-                <span class="value"><%= numbers.total %></span>
+                <h3><%= row.status_name %></h3>
+                <p>Orders</p>
+                <p><%= row.order_count %></p>
+                <p>Total Sales</p>
+                <p>$<%= row.total %></p>
             </div>
-            <div>
-                <span class="label">Total Orders:</span>
-                <span class="value"><%= numbers.order_count %></span>
-            </div>
-        </div>
-
-
-        <div class="user-info">
-            <h2>Your Account Information</h2>
-            <div>
-                <span class="label">Name:</span>
-                <span class="value"><%= user.name %></span>
-            </div>
-
-             <div>
-                <span class="label">Email:</span>
-                <span class="value"><%= user.email %></span>
-            </div>
-        </div>
-        <% if (user && user.id) { %>
-        <div class="dashboard-actions">
-            <a href="/register/<%= user.id %>/edit" class="edit-button">Edit</a>
-        </div>
-        <% } %>
-        
+        <% }); %>
+    </div>
+        </div>        
     </div>
 </main>
-<%- include('partials/footer') %>
+<%- include('../partials/footer') %>

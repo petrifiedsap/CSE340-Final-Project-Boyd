@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { validationResult } from 'express-validator';
 import bcrypt from 'bcrypt';
-import { emailExists, saveUser, getAllUsers, getUserById, updateUser, deleteUser } from '../../models/forms/registration.js';
+import { emailExists, saveUser, getAllUsers, getUserById, updateUser, updateUserRole, deleteUser } from '../../models/forms/registration.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
-import { registrationValidation, editValidation } from '../../middleware/validation/forms.js';
+import { registrationValidation, editValidation, roleValidation } from '../../middleware/validation/forms.js';
 
 const router = Router();
 
@@ -100,7 +100,7 @@ const showEditAccountForm = async (req, res) => {
     }
 
     // Check permissions: users can edit themselves, admins can edit anyone
-    const canEdit = currentUser.id === targetUserId || currentUser.roleName === 'admin';
+    const canEdit = currentUser.id === targetUserId || currentUser.roleId === 3;
 
     if (!canEdit) {
         req.flash('error', 'You do not have permission to edit this account.');
@@ -128,7 +128,7 @@ const processEditAccount = async (req, res) => {
 
     const targetUserId = parseInt(req.params.id);
     const currentUser = req.session.user;
-    const { name, email, role } = req.body;
+    const { name, email } = req.body;
 
     try {
         const targetUser = await getUserById(targetUserId);
@@ -153,12 +153,9 @@ const processEditAccount = async (req, res) => {
             req.flash('error', 'An account with this email already exists.');
             return res.redirect(`/register/${targetUserId}/edit`);
         }
-
-        //const allowedRoles = ['user', 'employee', 'admin'];
-        //const nextRole = isAdmin && allowedRoles.includes(role) ? role : targetUser.roleName;
         
         // Update the user
-        const updatedUser = await updateUser(targetUserId, name, email, role);
+        const updatedUser = await updateUser(targetUserId, name, email);
         if (!updatedUser) {
             req.flash('error', 'Unable to update account.');
             return res.redirect(`/register/${targetUserId}/edit`);
@@ -168,7 +165,6 @@ const processEditAccount = async (req, res) => {
         if (currentUser.id === targetUserId) {
             req.session.user.name = updatedUser.name;
             req.session.user.email = updatedUser.email;
-            req.session.user.roleId = updatedUser.role_id;
         }
 
         req.flash('success', 'Account updated successfully.');
@@ -180,6 +176,39 @@ const processEditAccount = async (req, res) => {
     }
 };
 
+const processRoleChange = async (req, res, next) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        errors.array().forEach(error => {
+            req.flash('error', error.msg);
+        });
+        return res.redirect('/register/list');
+    }
+    const targetUserId = parseInt(req.params.id);
+    const { role } = req.body;
+    const currentUser = req.session.user;
+    if (currentUser.roleName !== 'admin') {
+        req.flash('error', 'You do not have permission to change roles.');
+        return res.redirect('/register/list');
+    }
+    const changed = await updateUserRole(targetUserId, role);
+        if (changed) {
+            req.flash('success', 'User role updated successfully.');
+            if (String(currentUser.id) === String(targetUserId)) {
+                req.session.user.roleId = changed.role_id;
+                return req.session.save((err) => {
+                    if (err) return next(err);
+                    return res.redirect ('/register/list');
+                });
+            }
+        } else {
+            req.flash('error', 'User not found or role update failed.');
+        }
+    return res.redirect('/register/list');
+
+};
+
 /**
  * Process account deletion
  * Only admins can delete accounts, and they cannot delete themselves
@@ -189,7 +218,7 @@ const processDeleteAccount = async (req, res) => {
     const currentUser = req.session.user;
 
     // Only admins can delete accounts
-    if (currentUser.roleName !== 'admin') {
+    if (currentUser.roleId !== 3) {
         req.flash('error', 'You do not have permission to delete accounts.');
         return res.redirect('/register/list');
     }
@@ -240,10 +269,10 @@ router.get('/:id/edit', requireLogin, showEditAccountForm);
  * POST /register/:id/edit - Process account edit
  */
 router.post('/:id/edit', requireLogin, editValidation, processEditAccount);
-
+router.post('/:id/role', requireLogin, requireRole(3), roleValidation, processRoleChange);
 /**
  * POST /register/:id/delete - Delete user account
  */
-router.post('/:id/delete', requireLogin, processDeleteAccount);
+router.post('/:id/delete', requireLogin, requireRole(3), processDeleteAccount);
 
 export default router;

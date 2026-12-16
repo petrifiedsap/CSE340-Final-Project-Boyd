@@ -77,14 +77,25 @@ const getUserById = async (id) => {
 /**
  * Update a user's name and email
  */
-const updateUser = async (id, name, email, role ) => {
+const updateUser = async (id, name, email) => {
     const query = `
         UPDATE users 
-        SET name = $1, email = $2, role_id = $4, updated_at = CURRENT_TIMESTAMP
+        SET name = $1, email = $2, updated_at = CURRENT_TIMESTAMP
         WHERE id = $3
         RETURNING id, name, email, role_id, updated_at
     `;
-    const result = await db.query(query, [name, email, id, role]);
+    const result = await db.query(query, [name, email, id]);
+    return result.rows[0] || null;
+};
+
+const updateUserRole = async (id, role) => {
+    const query = `
+        UPDATE users
+        SET role_id = $2, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1
+        RETURNING id, role_id, updated_at
+    `;
+    const result = await db.query(query, [id, role]);
     return result.rows[0] || null;
 };
 
@@ -97,4 +108,4 @@ const deleteUser = async (id) => {
     return result.rowCount > 0;
 };
 
-export { emailExists, saveUser, getAllUsers, getUserById, updateUser, deleteUser };
+export { emailExists, saveUser, getAllUsers, getUserById, updateUser, updateUserRole, deleteUser };
