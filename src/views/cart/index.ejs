@@ -10,7 +10,7 @@
         <div class="cart-list">
             <% cartItems.forEach(item => { %>
                 <div class="cart-item">
-                    <img src="/images/product/<%= item.slug %>.jpg" alt="<%= item.name %>">
+                    <img src="/images/product/<%= item.slug %>.jpg" alt="<%= item.name %>" onerror="this.onerror=null; this.src='/images/product/default.jpg';">
                     <div>
                         <h3><a href="/product/<%= item.slug %>"><%= item.name %></a></h3>
                         <p>Color: <%= item.color %></p>

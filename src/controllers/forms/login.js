@@ -50,8 +50,12 @@ const processLogin = async (req, res) => {
         delete user.password;
 
         req.session.user = user;
+
+        const redirectTo = req.session.redirectAfterLogin || '/dashboard';
+        delete req.session.redirectAfterLogin;
+
         req.flash('success', `Welcome ${user.name}!`);
-        res.redirect('/dashboard');
+        res.redirect(redirectTo);
     } catch (error) {
         // Model functions do not catch errors, so handle them here
         console.error('Error logging in', error);

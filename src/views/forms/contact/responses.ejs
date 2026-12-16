@@ -6,9 +6,11 @@
         <div class="contact-responses">
             <% contactForms.forEach(form => { %>
                 <div class="response-item">
-                    <h3 class="response-subject"><%= form.subject %></h3>
+                    <h3 class="response-subject"><%= form.name %></h3>
+                    <p class="response-message"><%= form.email %></p>
+                    <p class="response-subject"><%= form.subject %></p>
                     <p class="response-message"><%= form.message %></p>
-                    <p class="response-date">Submitted: <%= new Date(form.submitted).toLocaleDateString() %></p>
+                    <p class="response-date">Submitted: <%= new Date(form.created_at).toLocaleDateString() %></p>
                 </div>
             <% }); %>
         </div>

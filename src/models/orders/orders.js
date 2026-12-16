@@ -69,14 +69,14 @@ const getOrderById = async (orderId) => {
         WHERE o.id = $1`, 
         [orderId] 
     ); 
-    return result.rows; 
+    return result.rows[0] || null; 
 }; 
 
 const getOrderItems = async (orderId) => {
     const result = await db.query(
         `SELECT 
         p.name,
-        op.unit_price AS unitPrice,
+        op.unit_price AS "unitPrice",
         op.quantity
         FROM products p
         JOIN order_product op ON p.id = op.product_id
@@ -89,10 +89,10 @@ const getOrderItems = async (orderId) => {
 const getOrderHistory = async (orderId) => {
     const result = await db.query(
         `SELECT 
-        os.status_name AS statusName,
-        u.name AS changedByName,
+        os.status_name AS "statusName",
+        u.name AS "changedByName",
         osh.note,
-        osh.updated_at AS updatedAt
+        osh.updated_at AS "updatedAt"
         FROM order_status_history osh
         JOIN order_status os ON osh.status_id = os.id
         JOIN users u ON osh.changed_by = u.id
@@ -113,6 +113,18 @@ const updateOrderAddress = async (orderId, userId, address) => {
         RETURNING id
         `;
     const result = await db.query(query, [address, orderId, userId ]);
+    return result.rows[0] || null;
+};
+
+const employeeUpdateOrderAddress = async (orderId, address) => {
+    const query = `
+        UPDATE orders 
+        SET delivery_address = $1, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2
+            AND status_id = (SELECT id FROM order_status WHERE status_name = 'Submitted')
+        RETURNING id
+        `;
+    const result = await db.query(query, [address, orderId ]);
     return result.rows[0] || null;
 };
 
@@ -144,9 +156,11 @@ const showAllOrders = async () => {
         `SELECT o.id AS "orderId",  
          o.delivery_address AS "deliveryAddress",
          o.created_at,
+         u.name AS "userName",
          s.status_name AS "statusName"
          FROM orders o
          JOIN order_status s ON o.status_id = s.id
+         JOIN users u ON o.user_id = u.id
          ORDER BY o.created_at DESC`
     );
     return result.rows;
@@ -169,7 +183,7 @@ const processStatusChange = async (orderId, statusName, changedBy, note) => {
 const showAdminDashboard = async () => {
     const result = await db.query(
         `SELECT s.status_name, COUNT(DISTINCT o.id) AS order_count, 
-                COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total 
+                COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS "total"
          FROM order_statuses s 
          LEFT JOIN orders o ON o.status_id = s.id 
          LEFT JOIN order_items oi ON oi.order_id = o.id 
@@ -178,20 +192,13 @@ const showAdminDashboard = async () => {
     );
     return result.rows;
 };
-const showNewProductForm = async () => {
-    const result = await db.query(
-        `SELECT * FROM products ORDER BY id DESC`
-    );
-    return result.rows;
 
-}
-
-const processNewProduct = async (name, description, color, basePrice, priceInstalled, slug, premium) => {
+const saveNewProduct = async (name, description, color, price, slug, premium) => {
     const result = await db.query(
-        `INSERT INTO products (name, description, color, base_price, price_installed, slug, premium)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO products (name, description, color, price, slug, premium)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING id`,
-        [name, description, color, basePrice, priceInstalled, slug, premium]
+        [name, description, color, price, slug, premium]
     );
     return result.rows[0];
 };
@@ -212,4 +219,4 @@ const processDeleteProduct = async (productId) => {
     return result.rowCount > 0;
 };
 
-export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder, updateOrderStatus, showAllOrders, processStatusChange, showAdminDashboard, showNewProductForm, processNewProduct, showEditProductForm, processDeleteProduct }; 
+export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder, updateOrderStatus, showAllOrders, processStatusChange, showAdminDashboard, saveNewProduct, showEditProductForm, processDeleteProduct, employeeUpdateOrderAddress }; 

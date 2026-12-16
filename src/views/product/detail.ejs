@@ -3,7 +3,7 @@
     <h1><%= product.name %></h1>
     <div class="product-details">
         
-        <img class="product-photo" src="/images/product/<%= product.slug %>.jpg" alt="picture of <%= product.name %>">
+        <img class="product-photo" src="/images/product/<%= product.slug %>.jpg" alt="picture of <%= product.name %>" onerror="this.onerror=null; this.src='/images/product/default.jpg';">
         <div class="product-info">
             <p> <%= product.description %> </p>
             <p> <%= product.color %> </p>

@@ -2,15 +2,33 @@
 <%- include('../partials/header') %>
 <main>
     <h1>Order History</h1>
-    <ol class="order-history">
+    <p>For <%= order.orderId %></p>
+    <p>Delivery address: <%= order.deliveryAddress %></p>
+     <% if (order.statusName === 'Submitted') { %>
+                    <form method="POST" action="/orders/<%= order.orderId %>/edit">
+                        <label for="address-<%= order.orderId %>">Update Delivery Address:</label>
+                        <input type="text" name="deliveryAddress" id="address-<%= order.orderId %>" value="<%= order.deliveryAddress %>">
+                        <button type="submit">Update</button>
+                    </form>
+                <% } %>
+    <ul class="order-history">
         <% history.forEach(entry => { %>
             <li>
-                <strong><%= entry.statusName %></strong>
-                <%= new Date(entry.updatedAt).toLocaleString() %>
-                <% if (entry.changedByName) { %><p> by </p><%= entry.changedByName %><% } %>
-                <% if (entry.note) { %><p><%= entry.note %></p><% } %>
+                <strong><%= entry.statusName %></strong> on <%= new Date(entry.updatedAt).toLocaleString() %>
+                <% if (entry.changedByName) { %>
+                <p> by <%= entry.changedByName %></p><% } %>
+                <% if (entry.note) { %>
+                    <p><%= entry.note %></p><% } %>
+                
             </li>
         <% }); %>
-    </ol>
+        <% formattedOrderItems.forEach(item => { %>
+                    <li>
+                        <strong><%= item.name %></strong>
+                        <p>Quantity: <%= item.quantity %></p>
+                        <p>Unit Price: <%= item.formattedPrice %></p>
+                    </li>
+                <% }); %>
+    </ul>
 </main>
 <%- include('../partials/footer') %>

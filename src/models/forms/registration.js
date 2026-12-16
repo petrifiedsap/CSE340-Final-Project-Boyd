@@ -64,7 +64,7 @@ const getUserById = async (id) => {
             users.name,
             users.email,
             users.created_at,
-            roles.role_name AS "roleName"
+            roles.role_name AS "roleName",
             roles.id AS "roleId"
         FROM users
         INNER JOIN roles ON users.role_id = roles.id

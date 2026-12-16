@@ -77,6 +77,19 @@ const editValidation = [
 ];
 
 const contactValidation = [
+    body('name')
+        .trim()
+        .isLength({ min: 2, max: 100 })
+        .withMessage('Name must be between 2 and 100 characters')
+        .matches(/^[a-zA-Z\s'-]+$/)
+        .withMessage('Name can only contain letters, spaces, hyphens, and apostrophes'),
+    body('email')
+        .trim()
+        .isEmail()
+        .normalizeEmail()
+        .withMessage('Must be a valid email address')
+        .isLength({ max: 255 })
+        .withMessage('Email address is too long'),
     body('subject')
         .trim()
         .isLength({ min: 2, max: 255 })
@@ -108,12 +121,11 @@ const checkoutValidation = [
 const productValidation = [ 
     body('name').trim().isLength({ min: 2, max: 25 }) 
         .withMessage('Name must be 2 to 25 characters'), 
-    body('description').trim().isLength({ max: 1000 }) 
-        .withMessage('Description is too long'), 
+    body('description').trim().isLength({ min: 10, max: 1000 }) 
+        .withMessage('Description must be between 10 and 1000 characters'), 
     body('color').trim().isLength({ min: 2, max: 25 }) 
         .withMessage('Color must be 2 to 25 characters'), 
-    body('basePrice').isInt({ min: 1 }).withMessage('Base price must be a whole number above 0').toInt(), 
-    body('priceInstalled').isInt({ min: 1 }).withMessage('Installed price must be a whole number above 0').toInt(), 
+    body('price').isInt({ min: 1 }).withMessage('Price must be a whole number above 0').toInt(), 
     body('slug').trim().matches(/^[a-z0-9_-]{2,20}$/) 
         .withMessage('Slug must be 2 to 20 lowercase letters, numbers, _ or -'), 
     body('premium').toBoolean() 

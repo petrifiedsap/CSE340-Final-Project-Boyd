@@ -10,7 +10,6 @@ import { processLogout } from './forms/login.js';
 import { requireLogin, requireRole } from '../middleware/auth.js';
 import { showCart, addToCart, removeFromCart, getCart } from './cart/cart.js';
 import { showCheckout, processCheckout, showMyOrders, showOrderDetail, processEditOrder, processDeleteOrder } from './orders/orders.js';
-
 import { Router } from 'express';
 import { checkoutValidation } from '../middleware/validation/forms.js';
 
@@ -55,7 +54,7 @@ router.get('/product/:productSlug', productDetailPage);
 
 //cart routes
 router.get('/cart', requireLogin, showCart);
-router.post('/cart/add', requireLogin, addToCart);
+router.post('/cart/add', addToCart);
 router.post('/cart/remove', requireLogin, removeFromCart);
 
 // order routes 
@@ -63,7 +62,7 @@ router.get('/checkout', requireLogin, showCheckout);
 router.post('/checkout', requireLogin, checkoutValidation, processCheckout);
 router.get('/orders', requireLogin, showMyOrders);
 router.get('/orders/:id', requireLogin, showOrderDetail);
-router.post('orders/:id/edit', requireLogin, checkoutValidation, processEditOrder);
+router.post('/orders/:id/edit', requireLogin, checkoutValidation, processEditOrder);
 router.post('/orders/:id/delete', requireLogin, processDeleteOrder);
 
 // Contact form routes

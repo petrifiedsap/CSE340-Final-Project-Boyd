@@ -2,10 +2,6 @@
 <main>
     <div class="dashboard">
         <h1>Welcome to Your Dashboard</h1>
-        <p>
-            This is a protected page that requires authentication. Only logged-in users can access this content.
-        </p>
-
         <div class="user-info">
             <h2>Your Account Information</h2>
             <div>
@@ -22,9 +18,13 @@
         <div class="dashboard-actions">
             <a href="/register/<%= user.id %>/edit" class="edit-button">Edit</a>
         </div>
+        <div>
+            <a href="/orders">View Orders</a>
+        </div>
         <% } %>
         <div class="dashboard-actions">
-            <a href="/logout" class="logout-button">Logout</a>
+            <p>Questions about your order or account?</p>
+            <a href="/contact">Contact Us</a>
         </div>
     </div>
 </main>

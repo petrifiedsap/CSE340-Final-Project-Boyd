@@ -35,14 +35,14 @@ const showCheckout = async (req, res) => {
 const showMyOrders = async (req, res) => {
     const orders = await getOrdersByUser(req.session.user.id);
     const currency = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD'
-});
+        style: 'currency',
+        currency: 'USD'
+    });
 
-const formattedOrders = orders.map(order => ({
-    ...order,
-    formattedTotal: currency.format(order.total)
-}));
+    const formattedOrders = orders.map(order => ({
+        ...order,
+        formattedTotal: currency.format(order.total)
+    }));
 
     res.render('orders/list', {
         title: 'Orders',
@@ -53,13 +53,31 @@ const formattedOrders = orders.map(order => ({
 const showOrderDetail = async (req, res) => {
     const orderId = req.params.id;
     const order = await getOrderById(orderId);
+    if (!order) {
+        req.flash('error', 'Order not found.');
+        return res.redirect('/orders');
+    } else if (order.userId !== req.session.user.id) {
+        req.flash('error', 'You do not have permission to view this order.');
+        return res.redirect('/orders');
+    }
     const orderItems = await getOrderItems(orderId);
-    const orderHistory = await getOrderHistory(orderId);
+    const currency = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+    });
+
+    const formattedOrderItems = orderItems.map(item => ({
+        ...item,
+        formattedPrice: currency.format(item.unitPrice)
+    }));
+
+    const history = await getOrderHistory(orderId);
+
     res.render('orders/detail', {
         title: 'Order Details',
         order,
-        orderItems,
-        orderHistory
+        formattedOrderItems,
+        history
     });
 };
 
@@ -71,7 +89,11 @@ const processEditOrder = async (req, res) => {
     } else {
         const orderId = req.params.id;
         const { deliveryAddress } = req.body;
-        await updateOrderAddress(orderId, deliveryAddress);
+        const update = await updateOrderAddress(orderId, req.session.user.id, deliveryAddress);
+        if (!update) {
+             req.flash('error', 'Problem updating order address');
+            return res.redirect(`/orders/${orderId}`);
+        }
         req.flash('success', 'Order updated successfully.');
         res.redirect(`/orders/${orderId}`);
     };
@@ -81,7 +103,11 @@ const processEditOrder = async (req, res) => {
 
 const processDeleteOrder = async (req, res) => {
     const orderId = req.params.id;
-    await deleteOrder(orderId);
+    const deleteOrderResult = await deleteOrder(orderId, req.session.user.id);
+    if (!deleteOrderResult) {
+        req.flash('error', 'Problem deleting order');
+        return res.redirect(`/orders/${orderId}`);
+    }
     req.flash('success', 'Order deleted successfully.');
     res.redirect('/orders');    
     return;

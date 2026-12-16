@@ -1,34 +1,44 @@
-<%- include('../../partials/header') %>
+<%- include('../partials/header') %>
 <main>
-    <h1>Update Order </h1>
-    <!--used AI for help with this file-->
-    <ol class="order-history">
-        <% history.forEach(entry => { %>
-            <li>
-                <strong><%= entry.statusName %></strong>
-                <%= new Date(entry.updatedAt).toLocaleString() %>
-                <% if (entry.changedByName) { %><p> by </p><%= entry.changedByName %><% } %>
-                <% if (entry.note) { %><p><%= entry.note %></p><% } %>
-            </li>
-        <% }); %>
-    </ol>
-    <form method="POST" action="/admin/orders/<%= order.id %>/status" class="update-order-form">
-        <div class="form-group">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                <% statuses.forEach(status => { %>
-                    <option value="<%= status.name %>" <%= order.statusId === status.id ? 'selected' : '' %>><%= status.name %></option>
-                <% }); %>
-            </select>
-        </div>
+    <% if (orders.length === 0) { %>
+        <a href="/dashboard">No orders received</a>
+    <% } else { %>
+        <ul class="order-list">
+            <% orders.forEach(order => { %>
+                <li>
+                    <a href="/orders/<%= order.orderId %>">Order #<%= order.orderId %></a>
+                    Placed on <%= new Date(order.created_at).toLocaleString() %>
+                    Status: <%= order.statusName %>
+                    Delivery Address: <%= order.deliveryAddress %>
+                    Customer: <%= order.userName %>
+                </li>
 
-        <div class="form-group">
-            <label for="note">Note</label>
-            <textarea id="note" name="note" rows="4" placeholder="Add a note about this update..."></textarea>
-        </div>
+                <li>
+                <form method="POST" action="/admin/orders/<%= order.orderId %>/status">
+                    <label for="status-<%= order.orderId %>">Update Status:</label>
+                    <select name="status" id="status-<%= order.orderId %>">
+                        <option value="Submitted" <%= order.statusName === 'Submitted' ? 'selected' : '' %>>Submitted</option>
+                        <option value="Confirmed" <%= order.statusName === 'Confirmed' ? 'selected' : '' %>>Confirmed</option>
+                        <option value="Delivered" <%= order.statusName === 'Delivered' ? 'selected' : '' %>>Delivered</option>
+                        <option value="Spread" <%= order.statusName === 'Spread' ? 'selected' : '' %>>Spread</option>
+                        <option value="Cancelled" <%= order.statusName === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+                </li>
+<li>
+                <% if (order.statusName === 'Submitted') { %>
+                    <form method="POST" action="/admin/orders/<%= order.orderId %>/address">
+                        <label for="address-<%= order.orderId %>">Update Delivery Address:</label>
+                        <input type="text" name="deliveryAddress" id="address-<%= order.orderId %>" value="<%= order.deliveryAddress %>">
+                        <button type="submit">Update</button>
+                    </form>
+                <% } %>
+                </li>
+                                    <% }); %>
 
-        <button type="submit">Update Order</button>
+            </ul>
+    <% } %>
 
-    </form>
 </main>
-<%- include('../../partials/footer') %>
+<%- include('../partials/footer') %>

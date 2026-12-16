@@ -137,7 +137,7 @@ const processEditAccount = async (req, res) => {
 
         if (!targetUser) {
             req.flash('error', 'User not found.');
-            return res.redirect('/register/list');
+            return res.redirect('/dashboard');
         }
 
         // Check permissions
@@ -146,7 +146,7 @@ const processEditAccount = async (req, res) => {
 
         if (!canEdit) {
             req.flash('error', 'You do not have permission to edit this account.');
-            return res.redirect('/register/list');
+            return res.redirect('/dashboard');
         }
 
         // Check if new email already exists (and belongs to different user)
@@ -174,7 +174,7 @@ const processEditAccount = async (req, res) => {
         }
 
         req.flash('success', 'Account updated successfully.');
-        return res.redirect('/register/list');
+        return res.redirect('/dashboard');
     } catch (error) {
         console.error('Error updating account:', error);
         req.flash('error', 'An error occurred while updating the account.');

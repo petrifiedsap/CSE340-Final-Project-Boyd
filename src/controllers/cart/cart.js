@@ -37,8 +37,13 @@ console.log(quantity);
         req.session.cart.push({ productId, quantity });
     }
 
+    if (!req.session.user) {
+        req.session.redirectAfterLogin = '/cart';
+        req.flash('success', 'Item added to your cart. Please log in to view cart and checkout.');
+        return res.redirect('/login');
+    }
     req.flash('success', 'Item added to your cart.');
-    res.redirect('/cart');
+    return res.redirect('/cart');
 };
 
 // POST /cart/remove - Remove a specific line item
