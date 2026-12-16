@@ -77,14 +77,14 @@ const getUserById = async (id) => {
 /**
  * Update a user's name and email
  */
-const updateUser = async (id, name, email, roleName ) => {
+const updateUser = async (id, name, email, role ) => {
     const query = `
         UPDATE users 
-        SET name = $1, email = $2, role_id = (SELECT id FROM roles WHERE role_name = $4), updated_at = CURRENT_TIMESTAMP
+        SET name = $1, email = $2, role_id = $4, updated_at = CURRENT_TIMESTAMP
         WHERE id = $3
         RETURNING id, name, email, role_id, updated_at
     `;
-    const result = await db.query(query, [name, email, id, roleName]);
+    const result = await db.query(query, [name, email, id, role]);
     return result.rows[0] || null;
 };
 

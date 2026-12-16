@@ -31,6 +31,14 @@ products (id, name....)
 users (id, name, ...)
 contact (id, name, message, ..)
 orders (id, user id(FK), status)
-order_products (id, order id (fk), product id(FK), quantity)
+order_product (id, order id (fk), product id(FK), quantity)
 
 ![Entity Relationship Diagram](public/images/ERD.png)
+
+Roles:
+User test email: user2@example.com
+User when logged in can view own account information, edit and delete it.  Add to and delete from cart, change order address on orders that are in the submitted status. 
+Employee test email: user1@example.com
+Employee when loggen in can do all that a user cn for themselves.  In addition can view all orders of any status and update order status.  View contact form submissions.
+Admin test email: admin@example.com
+Admin when logged in can do all that user can do for themselves, all that Employee can do and then in addition can edit all users including changing roles for all users, add, edit and delete products.   

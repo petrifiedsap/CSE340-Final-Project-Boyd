@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { validationResult } from 'express-validator';
 import { requireRole } from '../../middleware/auth.js'; 
 import { productValidation, orderStatusValidation, checkoutValidation } from '../../middleware/validation/forms.js';
-import { showAllOrders, employeeUpdateOrderAddress, showAdminDashboard, processStatusChange, saveNewProduct, showEditProductForm, processDeleteProduct } from '../../models/orders/orders.js'; 
+import { showAllOrders, employeeUpdateOrderAddress, getNumbers, processStatusChange, saveNewProduct, deleteProduct } from '../../models/orders/orders.js'; 
 
 const router = Router(); 
   
@@ -88,7 +88,7 @@ const processAddressChange = async (req, res) => {
 };
 
 const showNewProductForm = async (req, res) => {
-      res.render('admin/product-form', {
+      res.render('admin/new', {
         title: 'Add New Product'
     });
 };
@@ -128,6 +128,40 @@ const processNewProduct = async (req, res) => {
     
 };
 
+const showEditProductForm = async (req, res) => {
+     res.render('admin/:id/edit', {
+        title: 'Edit Product'
+    });
+};
+
+const showAdminDashboard = async (req, res) => {
+    try {
+        const numbers = await getNumbers();
+
+        res.render('admin/dashboard', {
+            title: 'Admin Dashboard',
+            numbers
+        });
+    } catch (error) {
+        console.error('Error fetching admin dashboard data:', error);
+        req.flash('error', 'Error fetching admin dashboard data');
+        res.redirect('/admin');
+    }
+};
+
+const processDeleteProduct = async (req, res) => {
+    const productId = req.params.id;
+
+    try {
+        await deleteProduct(productId);
+        req.flash('success', 'Product deleted successfully');
+        res.redirect('/admin/products');
+    } catch (error) {
+        console.error('Error deleting product:', error);
+        req.flash('error', 'Error deleting product');
+        res.redirect('/admin/products');
+    }
+};
 
 router.get('/orders', requireRole(2), showOrders); 
 router.post('/orders/:id/status', requireRole(2), orderStatusValidation, changeStatus);

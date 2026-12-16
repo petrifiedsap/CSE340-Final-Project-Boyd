@@ -18,9 +18,7 @@ const showCart = async (req, res) => {
 // POST /cart/add - Add an item to the session cart
 const addToCart = (req, res) => {
     const productId = parseInt(req.body.productId, 10);
-    console.log(productId);
     const quantity = Math.max(1, parseInt(req.body.quantity, 10) || 1);
-console.log(quantity);
 
     if (!req.session.cart) {
         req.session.cart = [];

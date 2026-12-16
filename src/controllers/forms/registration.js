@@ -47,8 +47,6 @@ const processRegistration = async (req, res) => {
 
         // Hash the password before saving to database
         const hashedPassword = await bcrypt.hash(password, 10);
-        console.log(hashedPassword);
-
         // Save user to database with hashed password
         await saveUser(name, email, hashedPassword);
         // Log success message to console
@@ -59,7 +57,7 @@ const processRegistration = async (req, res) => {
     } catch (error) {
         //Log error to console
         console.error('Error saving registration form:', error);
-        req.flash('error', 'Erroe saving user registration, better luck next time');
+        req.flash('error', 'Error saving user registration, better luck next time');
         res.redirect('/contact');
         return;
     }
@@ -141,7 +139,7 @@ const processEditAccount = async (req, res) => {
         }
 
         // Check permissions
-        const isAdmin = currentUser.roleName === 'admin';
+        const isAdmin = res.locals.userRoleId >= 3; 
         const canEdit = currentUser.id === targetUserId || isAdmin;
 
         if (!canEdit) {
@@ -156,11 +154,11 @@ const processEditAccount = async (req, res) => {
             return res.redirect(`/register/${targetUserId}/edit`);
         }
 
-        const allowedRoles = ['user', 'employee', 'admin'];
-        const nextRole = isAdmin && allowedRoles.includes(role) ? role : targetUser.roleName;
+        //const allowedRoles = ['user', 'employee', 'admin'];
+        //const nextRole = isAdmin && allowedRoles.includes(role) ? role : targetUser.roleName;
         
         // Update the user
-        const updatedUser = await updateUser(targetUserId, name, email, nextRole);
+        const updatedUser = await updateUser(targetUserId, name, email, role);
         if (!updatedUser) {
             req.flash('error', 'Unable to update account.');
             return res.redirect(`/register/${targetUserId}/edit`);
@@ -170,7 +168,7 @@ const processEditAccount = async (req, res) => {
         if (currentUser.id === targetUserId) {
             req.session.user.name = updatedUser.name;
             req.session.user.email = updatedUser.email;
-            req.session.user.roleName = updatedUser.nextRole;
+            req.session.user.roleId = updatedUser.role_id;
         }
 
         req.flash('success', 'Account updated successfully.');

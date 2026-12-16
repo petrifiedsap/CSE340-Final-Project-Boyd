@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<main>
+    <div class="dashboard">
+        <h1>Welcome to Your Dashboard</h1>
+        <div>
+            <h2>Sales Summary</h2>
+            <div>
+                <span class="label">Total Sales:</span>
+                <span class="value"><%= numbers.total %></span>
+            </div>
+            <div>
+                <span class="label">Total Orders:</span>
+                <span class="value"><%= numbers.order_count %></span>
+            </div>
+        </div>
+
+
+        <div class="user-info">
+            <h2>Your Account Information</h2>
+            <div>
+                <span class="label">Name:</span>
+                <span class="value"><%= user.name %></span>
+            </div>
+
+             <div>
+                <span class="label">Email:</span>
+                <span class="value"><%= user.email %></span>
+            </div>
+        </div>
+        <% if (user && user.id) { %>
+        <div class="dashboard-actions">
+            <a href="/register/<%= user.id %>/edit" class="edit-button">Edit</a>
+        </div>
+        <% } %>
+        
+    </div>
+</main>
+<%- include('partials/footer') %>

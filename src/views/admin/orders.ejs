@@ -6,7 +6,7 @@
         <ul class="order-list">
             <% orders.forEach(order => { %>
                 <li>
-                    <a href="/orders/<%= order.orderId %>">Order #<%= order.orderId %></a>
+                    Order #<%= order.orderId %>
                     Placed on <%= new Date(order.created_at).toLocaleString() %>
                     Status: <%= order.statusName %>
                     Delivery Address: <%= order.deliveryAddress %>

@@ -180,13 +180,13 @@ const processStatusChange = async (orderId, statusName, changedBy, note) => {
     return true;
 };
 
-const showAdminDashboard = async () => {
+const getNumbers = async () => {
     const result = await db.query(
         `SELECT s.status_name, COUNT(DISTINCT o.id) AS order_count, 
                 COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS "total"
-         FROM order_statuses s 
+         FROM order_status s 
          LEFT JOIN orders o ON o.status_id = s.id 
-         LEFT JOIN order_items oi ON oi.order_id = o.id 
+         LEFT JOIN order_product oi ON oi.order_id = o.id 
          GROUP BY s.id, s.status_name 
          ORDER BY s.sort_order`
     );
@@ -203,15 +203,7 @@ const saveNewProduct = async (name, description, color, price, slug, premium) =>
     return result.rows[0];
 };
 
-const showEditProductForm = async (productId) => {
-    const result = await db.query(
-        `SELECT * FROM products WHERE id = $1`,
-        [productId]
-    );
-    return result.rows[0];
-};
-
-const processDeleteProduct = async (productId) => {
+const deleteProduct = async (productId) => {
     const result = await db.query(
         `DELETE FROM products WHERE id = $1`,
         [productId]
@@ -219,4 +211,4 @@ const processDeleteProduct = async (productId) => {
     return result.rowCount > 0;
 };
 
-export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder, updateOrderStatus, showAllOrders, processStatusChange, showAdminDashboard, saveNewProduct, showEditProductForm, processDeleteProduct, employeeUpdateOrderAddress }; 
+export { createOrder, getOrdersByUser, getOrderById, addStatusHistory, getOrderItems, getOrderHistory, updateOrderAddress, deleteOrder, updateOrderStatus, showAllOrders, processStatusChange, getNumbers, saveNewProduct, deleteProduct, employeeUpdateOrderAddress }; 

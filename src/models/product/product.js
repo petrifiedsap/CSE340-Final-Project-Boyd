@@ -106,23 +106,23 @@ const getProductsByPrice = async (productId, sortBy = 'price') => {
 };
 
 
-const createProduct = async ({ name, description, color, premium, basePrice, priceInstalled, slug }) => { 
+const createProduct = async ({ name, description, color, premium, price, slug }) => { 
     const result = await db.query( 
-        `INSERT INTO products (name, description, color, premium, base_price, price_installed, slug) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7) 
+        `INSERT INTO products (name, description, color, premium, price, slug) 
+         VALUES ($1, $2, $3, $4, $5, $6) 
          RETURNING id, slug`, 
-        [name, description, color, premium, basePrice, priceInstalled, slug] 
+        [name, description, color, premium, price, slug] 
     ); 
     return result.rows[0]; 
 }; 
 
-const updateProduct = async (id, { name, description, color, premium, basePrice, priceInstalled, slug }) => { 
+const updateProduct = async (id, { name, description, color, premium, price, slug }) => { 
     const result = await db.query( 
         `UPDATE products
-         SET name = $1, description = $2, color = $3, premium = $4, base_price = $5, price_installed = $6, slug = $7 
-         WHERE id = $8 
+         SET name = $1, description = $2, color = $3, premium = $4, price = $5, slug = $6 
+         WHERE id = $7 
          RETURNING id, slug`, 
-        [name, description, color, premium, basePrice, priceInstalled, slug, id] 
+        [name, description, color, premium, price, slug, id] 
     ); 
     return result.rows[0]; 
 };
