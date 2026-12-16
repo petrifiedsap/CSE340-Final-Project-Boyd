@@ -108,4 +108,12 @@ const deleteUser = async (id) => {
     return result.rowCount > 0;
 };
 
-export { emailExists, saveUser, getAllUsers, getUserById, updateUser, updateUserRole, deleteUser };
+const stopUserSession = async (userId) => {
+    const query = `DELETE FROM "session"
+    WHERE sess->'user'->>'id' = $1`;
+    const result = await db.query(query, [userId]);
+    return result.rowCount > 0;
+};
+
+
+export { emailExists, saveUser, getAllUsers, getUserById, updateUser, updateUserRole, deleteUser, stopUserSession };

@@ -1,6 +1,8 @@
 // used AI for help with this file
 import { Router } from 'express';
 import { getCartProducts } from '../../models/cart/cart.js';
+import { contactValidation } from '../../middleware/validation/forms.js';
+import { validationResult } from 'express-validator';
 
 const router = Router();
 
@@ -17,6 +19,16 @@ const showCart = async (req, res) => {
 
 // POST /cart/add - Add an item to the session cart
 const addToCart = (req, res) => {
+ const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        errors.array().forEach(error => {
+            req.flash('error', error.msg);
+        });
+        res.redirect('/product');
+        return;
+    }
+
     const productId = parseInt(req.body.productId, 10);
     const quantity = Math.max(1, parseInt(req.body.quantity, 10) || 1);
 
@@ -46,6 +58,16 @@ const addToCart = (req, res) => {
 
 // POST /cart/remove - Remove a specific line item
 const removeFromCart = (req, res) => {
+const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+        errors.array().forEach(error => {
+            req.flash('error', error.msg);
+        });
+        res.redirect('/cart');
+        return;
+    }
+
     const productId = parseInt(req.body.productId, 10);
 
     if (req.session.cart) {

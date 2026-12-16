@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { validationResult } from 'express-validator';
 import bcrypt from 'bcrypt';
-import { emailExists, saveUser, getAllUsers, getUserById, updateUser, updateUserRole, deleteUser } from '../../models/forms/registration.js';
+import { emailExists, saveUser, getAllUsers, getUserById, updateUser, updateUserRole, deleteUser, stopUserSession } from '../../models/forms/registration.js';
 import { requireLogin, requireRole } from '../../middleware/auth.js';
 import { registrationValidation, editValidation, roleValidation } from '../../middleware/validation/forms.js';
 
@@ -188,19 +188,27 @@ const processRoleChange = async (req, res, next) => {
     const targetUserId = parseInt(req.params.id);
     const { role } = req.body;
     const currentUser = req.session.user;
-    if (currentUser.roleName !== 'admin') {
+    if (currentUser.roleId !== 3) {
         req.flash('error', 'You do not have permission to change roles.');
         return res.redirect('/register/list');
     }
     const changed = await updateUserRole(targetUserId, role);
         if (changed) {
-            req.flash('success', 'User role updated successfully.');
             if (String(currentUser.id) === String(targetUserId)) {
                 req.session.user.roleId = changed.role_id;
                 return req.session.save((err) => {
                     if (err) return next(err);
                     return res.redirect ('/register/list');
                 });
+            } else {
+                const stoppedSession = await stopUserSession(targetUserId);
+                if (!stoppedSession) {
+                    console.error('Failed to stop session for user ID:', targetUserId);
+                    req.flash('error', 'Failed to stop user session.');
+                    return res.redirect ('/register/list');
+
+                }
+                req.flash('success', 'User role updated successfully.');
             }
         } else {
             req.flash('error', 'User not found or role update failed.');

@@ -143,5 +143,14 @@ const orderStatusValidation = [
     body('note').trim().isLength({ max: 500 }).withMessage('Note is too long') 
 ]; 
 
+const cartAddValidation = [
+    body('productId').isInt({ min: 1 }).withMessage('Invalid product ID').toInt(),
+    body('quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1').toInt()
+];
 
-export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation, productValidation, orderStatusValidation, roleValidation };
+const cartDeleteValidation = [
+    body('productId').isInt({ min: 1 }).withMessage('Invalid product ID').toInt()
+];
+
+
+export { contactValidation, registrationValidation, loginValidation, editValidation, checkoutValidation, productValidation, orderStatusValidation, roleValidation, cartAddValidation, cartDeleteValidation };

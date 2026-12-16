@@ -11,7 +11,7 @@ import { requireLogin, requireRole } from '../middleware/auth.js';
 import { showCart, addToCart, removeFromCart, getCart } from './cart/cart.js';
 import { showCheckout, processCheckout, showMyOrders, showOrderDetail, processEditOrder, processDeleteOrder } from './orders/orders.js';
 import { Router } from 'express';
-import { checkoutValidation } from '../middleware/validation/forms.js';
+import { checkoutValidation, cartAddValidation, cartDeleteValidation } from '../middleware/validation/forms.js';
 
 // Create a new router instance
 const router = Router();
@@ -54,8 +54,8 @@ router.get('/product/:productSlug', productDetailPage);
 
 //cart routes
 router.get('/cart', requireLogin, showCart);
-router.post('/cart/add', addToCart);
-router.post('/cart/remove', requireLogin, removeFromCart);
+router.post('/cart/add', cartAddValidation, addToCart);
+router.post('/cart/remove', requireLogin, cartDeleteValidation, removeFromCart);
 
 // order routes 
 router.get('/checkout', requireLogin, showCheckout); 

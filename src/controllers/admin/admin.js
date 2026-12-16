@@ -3,6 +3,8 @@ import { validationResult } from 'express-validator';
 import { requireRole } from '../../middleware/auth.js'; 
 import { productValidation, orderStatusValidation, checkoutValidation } from '../../middleware/validation/forms.js';
 import { showAllOrders, employeeUpdateOrderAddress, getNumbers, processStatusChange, saveNewProduct, deleteProduct } from '../../models/orders/orders.js'; 
+import { getSortedProducts } from '../../models/product/product.js';
+
 
 const router = Router(); 
   
@@ -129,7 +131,7 @@ const processNewProduct = async (req, res) => {
 };
 
 const showEditProductForm = async (req, res) => {
-     res.render('admin/:id/edit', {
+     res.render('admin/product-edit', {
         title: 'Edit Product'
     });
 };
@@ -163,6 +165,17 @@ const processDeleteProduct = async (req, res) => {
     }
 };
 
+const adminProductListPage = async (req, res) => {
+    const sort = req.query.sort || 'name';
+    const products = await getSortedProducts(sort);
+console.log(sort);
+    res.render('admin/product-list', {
+        title: 'Product List',
+        products,
+        currentSort: sort
+    });
+};
+
 router.get('/orders', requireRole(2), showOrders); 
 router.post('/orders/:id/status', requireRole(2), orderStatusValidation, changeStatus);
 router.post('/orders/:id/address', requireRole(2), checkoutValidation, processAddressChange);
@@ -175,9 +188,11 @@ router.get('/products/new', requireRole(3), showNewProductForm);
 router.post('/products/new', requireRole(3), productValidation, processNewProduct); 
 
 // admin stuff
+
 router.get('/products/:id/edit', requireRole(3), showEditProductForm); 
 router.post('/products/:id/delete', requireRole(3), processDeleteProduct); 
-router.get('/', showAdminDashboard); 
+router.get('/products', requireRole(3), adminProductListPage); 
+router.get('/', requireRole(3), showAdminDashboard); 
 
   
 export default router; 

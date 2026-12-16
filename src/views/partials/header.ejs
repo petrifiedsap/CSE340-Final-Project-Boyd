@@ -55,15 +55,20 @@
                 <li><a href="/logout">Logout</a></li>
                 <li><a href="/cart">Cart</a></li>
             <% } %>
+            </ul>
+            <ul>
             <!-- Only visible to Employees -->
             <% if (isLoggedIn && userRoleId >=2) { %>
                 <li><a href="/contact/responses">Contact Responses</a></li>
                 <li><a href="/admin/orders">All Orders</a></li>
             <% } %>
+            </ul>
+            <ul>
             <!-- Only visible to Admin-->
             <% if (isLoggedIn && userRoleId >=3) { %>
                 <li><a href="/register/list">All Users</a></li>
                 <li><a href="/admin/products/new">Add New Product</a></li>
+                <li><a href="/admin/products">All Products</a></li>
                 <li><a href="/admin">Admin Dashboard</a></li>   
             <% } %>
                 

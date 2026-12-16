@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<main>
+    <h1>Mulch</h1>
+    
+    <div class="product-list">
+        <% Object.values(products).forEach(product => { %>
+            <div class="product-card">
+                <img class="product-photo" src="/images/product/<%= product.slug %>.jpg" alt="picture of <%= product.name %>" onerror="this.onerror=null; this.src='/images/product/default.jpg';">
+                <div class="product-info">
+                    <h3><a href="/product/<%= product.slug %>"><%= product.name %></a></h3>
+                    <p class="product-id"><%= product.color %></p>
+                    <p class="product-description"><%= product.description %></p>
+                </div>
+                    <div class="user-actions">
+                            <a href="/admin/products/<%= product.id %>/edit">Edit</a>
+
+                            <form method="POST" action="/admin/products/<%= product.id %>/delete" style="display: inline;">
+                                <button type="submit" onclick="return confirm('Are you sure you want to delete this product?')">Delete</button>
+                            </form>
+            </div>
+        <% }); %>
+    </div>
+</main>
+<%- include('../partials/footer') %>
